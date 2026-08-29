@@ -1,0 +1,9 @@
+[
+    {
+        "codigo": "p001",
+        "nombre": "hamburguesa",
+        "categoria": "comida",
+        "precio": 5.5,
+        "stock": 8
+    }
+]

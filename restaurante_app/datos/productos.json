@@ -5,5 +5,12 @@
         "categoria": "comida",
         "precio": 5.5,
         "stock": 8
+    },
+    {
+        "codigo": "P001",
+        "nombre": "HAMBURGUESA",
+        "categoria": "COMIDA",
+        "precio": 5.5,
+        "stock": 16
     }
 ]

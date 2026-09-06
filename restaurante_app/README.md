@@ -1,285 +1,172 @@
-# Restaurante App - Semana 11
+# Restaurante App - Semana 12
 
-## Información del estudiante
+## Descripción
 
-- Nombre: Alex German Toaquiza Valiente
-- Paralelo: "F"
+Restaurante App es una aplicación desarrollada en Python que permite gestionar productos, usuarios y ventas de un restaurante. El sistema mantiene el control de stock, registra ventas realizadas por los usuarios y almacena la información de forma persistente mediante archivos JSON.
 
----
-
-# Descripción del sistema
-
-Restaurante App es una aplicación desarrollada en Python utilizando Programación Orientada a Objetos. El sistema permite administrar productos, usuarios y ventas de un restaurante.
-
-La aplicación registra productos disponibles, usuarios registrados y las ventas realizadas. Toda la información se almacena en archivos JSON para garantizar la persistencia de los datos entre ejecuciones.
+En esta versión correspondiente a la Semana 12 se implementaron mejoras en el uso de colecciones para optimizar las búsquedas y consultas más frecuentes, manteniendo la arquitectura modular desarrollada durante las semanas anteriores.
 
 ---
 
-# Estructura del proyecto
+## Estructura del Proyecto
 
-```text
-restaurante_app
-│
-├── datos
+```
+restaurante_app/
+├── datos/
 │   ├── productos.json
 │   ├── usuarios.json
 │   └── ventas.json
-│
-├── modelos
+├── modelos/
 │   ├── __init__.py
 │   ├── producto.py
 │   ├── usuario.py
 │   └── venta.py
-│
-├── servicios
+├── servicios/
 │   ├── __init__.py
 │   ├── archivo_servicio.py
 │   └── restaurante.py
-│
 ├── main.py
 └── README.md
 ```
 
 ---
 
-# Responsabilidad de los componentes
+## Funcionalidades
 
-## producto.py
-
-Representa los productos del restaurante.
-
-Contiene:
-
-- Código.
-- Nombre.
-- Categoría.
-- Precio.
-- Stock disponible.
-
-También permite disminuir el stock cuando se realiza una venta.
-
-## usuario.py
-
-Representa a los usuarios registrados en el sistema.
-
-Contiene:
-
-- Identificación.
-- Nombre.
-- Correo electrónico.
-
-## venta.py
-
-Representa la relación entre un usuario y un producto vendido.
-
-Contiene:
-
-- Identificación del usuario.
-- Código del producto.
-- Cantidad vendida.
-
-## restaurante.py
-
-Contiene la lógica principal del sistema.
-
-Se encarga de:
-
-- Administrar productos.
-- Administrar usuarios.
-- Registrar ventas.
-- Validar stock.
-- Buscar información.
-- Consultar ventas por usuario.
-
-## archivo_servicio.py
-
-Gestiona la persistencia de datos.
-
-Se encarga de:
-
-- Guardar productos en productos.json.
-- Guardar usuarios en usuarios.json.
-- Guardar ventas en ventas.json.
-- Recuperar la información al iniciar el programa.
-
-## main.py
-
-Es el punto de entrada de la aplicación.
-
-Se encarga de:
-
-- Mostrar el menú.
-- Solicitar datos al usuario.
-- Ejecutar las operaciones disponibles.
+- Registro de productos.
+- Registro de usuarios.
+- Búsqueda de productos por código.
+- Búsqueda de usuarios por identificación.
+- Registro de ventas.
+- Consulta de ventas realizadas por un usuario.
+- Control automático de stock.
+- Persistencia de datos mediante archivos JSON.
+- Recuperación automática de información al reiniciar el sistema.
 
 ---
 
-# Funcionamiento del stock
+## Mejoras Implementadas en la Semana 12
 
-Cada producto posee un atributo llamado stock que representa la cantidad disponible.
+Con el objetivo de optimizar el rendimiento del sistema, se incorporaron estructuras auxiliares utilizando diccionarios.
 
-Antes de realizar una venta el sistema verifica:
+### Diccionarios implementados
 
-- Que el producto exista.
-- Que la cantidad solicitada sea mayor a cero.
-- Que exista stock suficiente.
+#### productos_por_codigo
 
-Cuando la venta es válida:
+Permite localizar productos de forma inmediata utilizando el código del producto como clave.
 
-1. Se registra la venta.
-2. Se descuenta la cantidad vendida del stock.
-3. Se actualiza el archivo productos.json.
-
-Ejemplo:
-
-Antes de vender:
-
-```text
-Hamburguesa
-Stock: 10
-Cantidad vendida: 2
+```python
+productos_por_codigo = {
+    producto.codigo: producto
+}
 ```
 
-Después de vender:
+#### usuarios_por_id
 
-```text
-Hamburguesa
-Stock: 8
+Permite buscar usuarios rápidamente mediante su identificación.
+
+```python
+usuarios_por_id = {
+    usuario.identificacion: usuario
+}
+```
+
+#### ventas_por_usuario
+
+Permite consultar directamente las ventas asociadas a un usuario sin recorrer toda la colección de ventas.
+
+```python
+ventas_por_usuario = {
+    usuario_id: [ventas]
+}
 ```
 
 ---
 
-# Relación Usuario – Producto mediante Venta
+## Colecciones Utilizadas
 
-La entidad Venta permite relacionar un usuario con un producto.
+### Listas
 
-Flujo de la operación:
+Las listas continúan siendo utilizadas para:
 
-```text
-Usuario registrado
-        ↓
-Producto existente
-        ↓
-Validar cantidad
-        ↓
-Validar stock
-        ↓
-Crear objeto Venta
-        ↓
-Registrar venta
-        ↓
-Actualizar stock
-        ↓
-Guardar información
-```
+- Almacenar productos.
+- Almacenar usuarios.
+- Almacenar ventas.
+- Recorrer y listar información.
+- Persistir datos en archivos JSON.
 
-Cada venta almacena:
+### Diccionarios
 
-- Usuario que realiza la compra.
-- Producto vendido.
-- Cantidad adquirida.
+Los diccionarios se utilizan para:
+
+- Optimizar búsquedas por clave.
+- Mejorar consultas frecuentes.
+- Reducir recorridos innecesarios sobre las listas.
 
 ---
 
-# Persistencia de datos
+## Reconstrucción de Índices
 
-La información se almacena mediante archivos JSON.
+Al iniciar el programa se cargan los datos desde los archivos JSON y posteriormente se reconstruyen los índices auxiliares en memoria.
 
-## productos.json
-
-Almacena:
-
-- Código
-- Nombre
-- Categoría
-- Precio
-- Stock
-
-## usuarios.json
-
-Almacena:
-
-- Identificación
-- Nombre
-- Correo
-
-## ventas.json
-
-Almacena:
-
-- Identificación del usuario
-- Código del producto
-- Cantidad vendida
-
-Al iniciar el programa la información es cargada nuevamente y convertida a objetos del sistema.
+Esto garantiza que las búsquedas optimizadas continúen funcionando correctamente después de cerrar y volver a ejecutar la aplicación.
 
 ---
 
-# Excepciones controladas
+## Persistencia de Datos
 
-La aplicación controla las siguientes excepciones:
+La información se almacena en los siguientes archivos:
 
-## FileNotFoundError
+- productos.json
+- usuarios.json
+- ventas.json
 
-Se utiliza cuando un archivo JSON no existe.
-
-## JSONDecodeError
-
-Se utiliza cuando un archivo JSON contiene información inválida.
-
-## PermissionError
-
-Se utiliza cuando existe un problema de permisos de lectura o escritura.
-
-## ValueError
-
-Se utiliza para validar datos ingresados por el usuario.
+Los datos permanecen disponibles incluso después de cerrar el programa.
 
 ---
 
-# Funcionalidades implementadas
+## Ejecución del Programa
 
-- Registrar productos.
-- Registrar usuarios.
-- Realizar ventas.
-- Consultar ventas por usuario.
-- Listar productos.
-- Listar usuarios.
-- Persistencia de productos.
-- Persistencia de usuarios.
-- Persistencia de ventas.
-- Control de stock.
-
----
-
-# Forma de ejecución
-
-Ubicarse en la carpeta del proyecto y ejecutar:
+1. Abrir una terminal.
+2. Ubicarse en la carpeta del proyecto.
+3. Ejecutar:
 
 ```bash
-python restaurante_app/main.py
+python main.py
 ```
 
----
-
-# Pruebas realizadas
-
-Se realizaron las siguientes pruebas:
-
-1. Registro de usuarios.
-2. Registro de productos.
-3. Registro de ventas.
-4. Verificación de disminución del stock.
-5. Consulta de ventas por usuario.
-6. Verificación de persistencia en archivos JSON.
-7. Reinicio de la aplicación para comprobar recuperación de datos.
-8. Validación de ventas con cantidad superior al stock disponible.
-9. Validación de productos y usuarios inexistentes.
-
-Todas las pruebas se ejecutaron correctamente.
+4. Utilizar el menú principal para registrar productos, usuarios y ventas.
 
 ---
 
-# Conclusión
+## Pruebas Realizadas
 
-Durante la Semana 11 se amplió el proyecto Restaurante App incorporando la entidad Venta para relacionar usuarios y productos. Además, se implementó el control de stock y la persistencia completa de productos, usuarios y ventas mediante archivos JSON. El sistema mantiene una estructura organizada basada en Programación Orientada a Objetos y cumple con los requisitos establecidos para la actividad.
+Se realizaron las siguientes pruebas para verificar el correcto funcionamiento del sistema:
+
+- Registro de productos.
+- Registro de usuarios.
+- Búsqueda de productos por código.
+- Búsqueda de usuarios por identificación.
+- Registro de ventas.
+- Consulta de ventas por usuario.
+- Actualización automática del stock.
+- Recuperación de datos desde archivos JSON.
+- Reconstrucción de índices después de reiniciar la aplicación.
+
+---
+
+## Tecnologías Utilizadas
+
+- Python 3
+- Programación Orientada a Objetos (POO)
+- Archivos JSON
+- Listas
+- Diccionarios
+- Arquitectura modular
+
+---
+
+## Autor
+
+Alex Toaquiza
+

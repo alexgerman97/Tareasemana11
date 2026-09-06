@@ -4,65 +4,81 @@ from modelos.venta import Venta
 
 
 class Restaurante:
-    def __init__(self) -> None:
-        self.productos: list[Producto] = []
-        self.usuarios: list[Usuario] = []
-        self.ventas: list[Venta] = []
 
-    # PRODUCTOS
+    def __init__(self):
 
-    def registrar_producto(self, producto: Producto) -> bool:
-        if self.buscar_producto(producto.codigo) is not None:
+        self.productos = []
+        self.usuarios = []
+        self.ventas = []
+
+        self.productos_por_codigo = {}
+        self.usuarios_por_id = {}
+        self.ventas_por_usuario = {}
+
+    def reconstruir_indices(self):
+
+        self.productos_por_codigo = {
+            p.codigo: p
+            for p in self.productos
+        }
+
+        self.usuarios_por_id = {
+            u.identificacion: u
+            for u in self.usuarios
+        }
+
+        self.ventas_por_usuario = {}
+
+        for venta in self.ventas:
+
+            if venta.usuario_id not in self.ventas_por_usuario:
+                self.ventas_por_usuario[venta.usuario_id] = []
+
+            self.ventas_por_usuario[venta.usuario_id].append(
+                venta
+            )
+
+    def registrar_producto(self, producto):
+
+        if producto.codigo in self.productos_por_codigo:
             return False
 
         self.productos.append(producto)
+        self.productos_por_codigo[
+            producto.codigo
+        ] = producto
+
         return True
 
-    def buscar_producto(self, codigo: str) -> Producto | None:
-        for producto in self.productos:
-            if producto.codigo == codigo:
-                return producto
+    def buscar_producto(self, codigo):
 
-        return None
+        return self.productos_por_codigo.get(codigo)
 
-    def listar_productos(self) -> list[Producto]:
-        return self.productos
+    def registrar_usuario(self, usuario):
 
-    # USUARIOS
-
-    def registrar_usuario(self, usuario: Usuario) -> bool:
-        for usuario_registrado in self.usuarios:
-            if (
-                usuario_registrado.identificacion
-                == usuario.identificacion
-            ):
-                return False
+        if usuario.identificacion in self.usuarios_por_id:
+            return False
 
         self.usuarios.append(usuario)
+
+        self.usuarios_por_id[
+            usuario.identificacion
+        ] = usuario
+
         return True
 
-    def buscar_usuario(
-        self,
-        identificacion: str
-    ) -> Usuario | None:
+    def buscar_usuario(self, identificacion):
 
-        for usuario in self.usuarios:
-            if usuario.identificacion == identificacion:
-                return usuario
-
-        return None
-
-    def listar_usuarios(self) -> list[Usuario]:
-        return self.usuarios
-
-    # VENTAS
+        return self.usuarios_por_id.get(
+            identificacion
+        )
 
     def vender_producto(
         self,
-        codigo_producto: str,
-        identificacion_usuario: str,
-        cantidad: int
-    ) -> bool:
+        codigo_producto,
+        identificacion_usuario,
+        cantidad
+    ):
 
         usuario = self.buscar_usuario(
             identificacion_usuario
@@ -78,9 +94,6 @@ class Restaurante:
         if producto is None:
             return False
 
-        if cantidad <= 0:
-            return False
-
         if producto.stock < cantidad:
             return False
 
@@ -92,22 +105,25 @@ class Restaurante:
 
         self.ventas.append(venta)
 
+        if usuario.identificacion not in self.ventas_por_usuario:
+            self.ventas_por_usuario[
+                usuario.identificacion
+            ] = []
+
+        self.ventas_por_usuario[
+            usuario.identificacion
+        ].append(venta)
+
         producto.vender(cantidad)
 
         return True
 
     def obtener_ventas_usuario(
         self,
-        identificacion_usuario: str
-    ) -> list[Venta]:
+        identificacion
+    ):
 
-        ventas_usuario: list[Venta] = []
-
-        for venta in self.ventas:
-            if venta.usuario_id == identificacion_usuario:
-                ventas_usuario.append(venta)
-
-        return ventas_usuario
-
-    def listar_ventas(self) -> list[Venta]:
-        return self.ventas
+        return self.ventas_por_usuario.get(
+            identificacion,
+            []
+        )
